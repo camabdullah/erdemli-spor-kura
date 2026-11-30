@@ -1,0 +1,8 @@
+{
+  "name": "erdemli-spor-kura",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Fiziksel turnuva kurası için çevrimdışı kumanda ve projeksiyon ekranı",
+  "scripts": { "start": "node server.mjs", "test": "node --test tests/core.test.mjs" },
+  "engines": { "node": ">=20" }
+}

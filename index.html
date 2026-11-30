@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#071637">
+  <meta name="description" content="Erdemli Spor turnuvasının fiziksel kurası için canlı tören ve projeksiyon ekranı.">
+  <title>Erdemli Spor · Kura Töreni</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="core.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main id="controller" hidden>
+    <header class="topbar"><a class="wordmark" href="./"><span class="brand-symbol" aria-hidden="true">✦</span><span>ERDEMLİ SPOR<small>KURA MASASI</small></span></a><div class="top-actions"><span id="storage-status" class="save-status">Bu tarayıcıya kaydedilir</span><button id="open-display" class="button primary">Seyirci ekranını aç <span aria-hidden="true">↗</span></button></div></header>
+    <div class="workspace">
+      <div class="page-heading"><div><p class="eyebrow">SAHNE SİZİN.</p><h1>Kura gecesi başlasın.</h1><p class="muted">Kâğıdı sahnede açın. İsmi burada seçin. Heyecanı ekrana taşıyın.</p></div><span id="display-status" class="connection">Seyirci ekranı bekleniyor</span></div>
+      <div class="file-notice notice" id="file-notice" hidden>Dosyadan açtınız. İki ekranın güvenilir eşleşmesi için klasörde <code>npm start</code> çalıştırıp <strong>http://localhost:4173</strong> adresini kullanın.</div>
+      <div class="control-layout">
+        <aside class="control-panel">
+          <section class="panel draw-panel"><div class="panel-heading"><span class="step-number">01</span><h2>Çekilen isim</h2></div><p class="muted">Fiziksel kurada çıkan oyuncuyu girin.</p>
+            <form id="reveal-form"><label for="player-name">Oyuncu adı</label><input id="player-name" list="remaining-names" placeholder="İsim seçin veya yazın" maxlength="60" autocomplete="off" required><datalist id="remaining-names"></datalist><button type="submit" class="button primary full" id="reveal-button">İsmi ekranda aç <span aria-hidden="true">↗</span></button></form>
+            <div class="pending-box" id="pending-box" hidden><span class="eyebrow">ŞU AN EKRANDA</span><strong id="pending-name"></strong><button class="text-button" id="cancel-reveal">İsmi iptal et</button></div>
+            <div class="panel-heading second-step"><span class="step-number">02</span><h2>Gruba yerleştir</h2></div><p class="muted">Çekilen grubu seçin veya önceden duyurduğunuz sırayı izleyin.</p><div class="group-picker" id="group-picker"></div>
+            <div id="feedback" class="feedback" role="status" aria-live="polite">İlk ismi açmaya hazırsınız.</div>
+          </section>
+          <section class="panel screen-panel"><h2>Yayın görünümü</h2><div class="segmented" id="screen-buttons"><button class="segment" data-screen="welcome">Açılış</button><button class="segment" data-screen="draw">Canlı kura</button><button class="segment" data-screen="groups">Gruplar</button></div><div class="utility-row"><button class="text-button" id="undo">↶ Son yerleştirmeyi geri al</button><label class="sound-switch"><input id="sound" type="checkbox"> Kısa efekt sesi</label></div><p class="hint">Ses için seyirci ekranında “Sesi etkinleştir”e bir kez tıklayın.</p></section>
+        </aside>
+        <section class="group-area" aria-label="Grup dağılımı"><div class="section-header"><h2>Gruplar</h2><span class="count-badge" id="progress"></span></div><div id="controller-groups" class="groups-grid"></div><div class="next-up"><span class="eyebrow">KURADA BEKLEYENLER</span><p id="remaining-summary">İsimleri ayarlardan topluca ekleyebilir veya tek tek girebilirsiniz.</p></div></section>
+      </div>
+      <details class="panel setup-panel" id="setup"><summary>Turnuva ayarları ve yedekler <span aria-hidden="true">+</span></summary><div class="setup-content"><form id="setup-form"><div class="settings-row"><div><label for="event-title">Turnuva adı</label><input id="event-title" maxlength="80" value="ERDEMLİ SPOR" required></div><div><label for="group-count">Turnuva büyüklüğü</label><select id="group-count"><option value="2">8 oyuncu · 2 grup</option><option value="4" selected>16 oyuncu · 4 grup</option><option value="8">32 oyuncu · 8 grup</option></select></div></div><label for="participants">Katılımcılar · her satıra bir isim</label><textarea id="participants" rows="6" placeholder="Ahmet Yılmaz&#10;Mehmet Kaya&#10;Efe Demir"></textarea><p class="hint">Liste isteğe bağlı. Eklerseniz yalnızca listedeki isimler açılabilir. Aynı adlı oyunculara sınıf veya numara ekleyin.</p><button class="button secondary" type="submit">Ayarları kaydet</button></form><div class="backup-tools"><h3>Tören dosyaları</h3><p class="muted">Kura ilerlemesini yedekleyin; grupları ve tek maçlık fikstürü indirin.</p><button class="button secondary" id="export-backup">Kura yedeğini indir</button><label class="button secondary file-label">Yedekten devam et<input type="file" id="import-backup" accept=".json,application/json"></label><button class="button secondary" id="export-csv">Gruplar ve fikstür · CSV</button><button class="text-button danger" id="reset">Yerleştirmeleri temizle / yeni kura</button><p class="hint">Oyuncu isimleri GitHub’a gönderilmez. Kayıtlar bu tarayıcıda tutulur. Projeksiyon aynı bilgisayar ve tarayıcıda açılmalı.</p></div></div></details>
+      <footer class="controller-footer"><span>ERDEMLİ SPOR / KURA MASASI</span><span>Fiziksel çekiliş. Canlı sahne.</span></footer>
+    </div>
+  </main>
+  <main id="audience" hidden class="audience" aria-label="Kura töreni seyirci ekranı">
+    <div class="stadium" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="beam beam-one"></div><div class="beam beam-two"></div><div class="pitch"></div></div>
+    <header class="audience-header"><div class="audience-brand"><span aria-hidden="true">✦</span><strong data-title>ERDEMLİ SPOR</strong></div><span class="ceremony-label">ŞAMPİYONLAR LİGİ <span>/</span> KURA TÖRENİ</span><button class="audience-tool" id="fullscreen" aria-label="Tam ekranı aç">Tam ekran ↗</button></header>
+    <section class="welcome-scene" id="welcome-scene"><div class="hero-star" aria-hidden="true">✦</div><p class="audience-eyebrow">BİR KUPA. TEK ŞAMPİYON.</p><h1>SAHNE<br><span>SİZİN.</span></h1><div class="hero-line"></div><p class="welcome-bottom">GRUP AŞAMASI KURA ÇEKİLİŞİ</p></section>
+    <section class="draw-scene" id="draw-scene" hidden><div class="reveal-stage" aria-live="polite" aria-atomic="true"><span class="audience-eyebrow" id="reveal-caption">SIRADAKİ İSİM BEKLENİYOR</span><h1 id="reveal-name">KURA HEYECANI</h1><div class="reveal-line"></div></div><div class="audience-groups" id="draw-groups"></div></section>
+    <section class="all-groups-scene" id="all-groups-scene" hidden><div class="groups-heading"><span class="audience-eyebrow" id="groups-eyebrow">GRUP AŞAMASI</span><h1 id="groups-title">ZAFERE GİDEN YOL.</h1></div><div class="audience-groups" id="all-groups"></div></section>
+    <footer class="audience-footer"><span>ERDEMLİ SPOR · E-SPOR TURNUVASI</span><span id="audience-progress">KURA TÖRENİ</span></footer><button class="audience-tool sound-enable" id="enable-audio" hidden>Sesi etkinleştir ♫</button>
+  </main>
+  <noscript>Bu kura ekranını kullanmak için JavaScript’i etkinleştirin.</noscript>
+</body>
+</html>
