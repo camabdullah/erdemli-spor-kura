@@ -74,3 +74,42 @@ test('sıfırlama yapılandırmayı korur ve kayıt sürümü artar', () => {
   assert.equal(reset.placements.length, 0); assert.equal(reset.screen, 'welcome'); assert.ok(reset.revision > s.revision);
   assert.equal(C.changeScreen(reset, 'groups').screen, 'groups');
 });
+
+test('yerleşmiş isim düzeltilirken grup, sıra ve katılımcı kaydı korunur', () => {
+  let s = C.configure(C.createState(), { title: 'Turnuva', groupCount: 4, participants: 'Ahmt Yılmaz\nAli Kaya' });
+  s = C.place(C.reveal(s, 'Ahmt Yılmaz'), 2);
+  s = C.place(C.reveal(s, 'Ali Kaya'), 2);
+  const before = structuredClone(s);
+  const corrected = C.rename(s, 'Ahmt Yılmaz', 'Ahmet Yılmaz');
+  assert.deepEqual(corrected.placements, [{ name: 'Ahmet Yılmaz', group: 2 }, { name: 'Ali Kaya', group: 2 }]);
+  assert.deepEqual(corrected.participants, ['Ahmet Yılmaz', 'Ali Kaya']);
+  assert.equal(corrected.screen, s.screen); assert.equal(corrected.revision, s.revision + 1);
+  assert.equal(C.fixtures(corrected)[0].home, 'Ahmet Yılmaz');
+  assert.deepEqual(C.validate(JSON.parse(JSON.stringify(corrected))), corrected);
+  assert.deepEqual(s, before);
+});
+test('bekleyen isim ve yalnızca büyük küçük harf düzeltmesi desteklenir', () => {
+  let s = C.reveal(C.createState(), 'ismail demr');
+  s = C.rename(s, 'ismail demr', 'İsmail Demir');
+  assert.equal(s.pending, 'İsmail Demir');
+  s = C.place(s, 0); s = C.rename(s, 'İsmail Demir', 'İSMAİL DEMİR');
+  assert.equal(C.undo(s).pending, 'İSMAİL DEMİR');
+});
+test('düzeltme başka bir katılımcı, yerleşen veya bekleyen isimle çakışamaz', () => {
+  let s = C.configure(C.createState(), { title: 'Turnuva', groupCount: 4, participants: 'Ahmt\nİsmail\nAli' });
+  s = C.place(C.reveal(s, 'Ahmt'), 0);
+  assert.throws(() => C.rename(s, 'Ahmt', 'ismail'), /başka bir oyuncuda/);
+  s = C.reveal(s, 'Ali');
+  assert.throws(() => C.rename(s, 'Ahmt', 'ali'), /başka bir oyuncuda/);
+  assert.throws(() => C.rename(s, 'Ali', 'Ahmt'), /başka bir oyuncuda/);
+  s = C.place(s, 1);
+  assert.throws(() => C.rename(s, 'Ahmt', 'ali'), /başka bir oyuncuda/);
+});
+test('boş isim ve aynı anda değişmiş kayıt reddedilir', () => {
+  const s = C.place(C.reveal(C.createState(), 'Ahmt'), 0);
+  assert.throws(() => C.rename(s, 'Ahmt', '   '), /1–60/);
+  assert.throws(() => C.rename(s, 'Ahmt', 'a'.repeat(61)), /1–60/);
+  assert.throws(() => C.rename(s, null, 'Ahmet'), /yeniden açın/);
+  const corrected = C.rename(s, 'Ahmt', 'Ahmet');
+  assert.throws(() => C.rename(corrected, 'Ahmt', 'Mehmet'), /yeniden açın/);
+});

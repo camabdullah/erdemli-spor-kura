@@ -29,6 +29,7 @@ Kumanda ve seyirci penceresi **aynı bilgisayarda, aynı tarayıcı profilinde v
 - Lacivert stadyum atmosferi, özgün ışık grafikleri ve kısa yerleşme animasyonları.
 - 2 / 4 / 8 grup; toplam 8 / 16 / 32 yer.
 - Türkçe isimleri gözeten tekrar kontrolü, dolu grup ve liste dışı isim engelleme.
+- Grup satırındaki **Düzenle** veya henüz yerleşmeyen isimde **İsmi düzelt** ile yazım düzeltme. Grup ve sıra korunur; katılımcı listesi, seyirci ekranı, yedek ve fikstür aynı anda güncellenir. Tekrarlanan isimler engellenir.
 - Son yerleştirmeyi geri alma; henüz yerleşmeyen ismi iptal etme.
 - Bu tarayıcıda otomatik kayıt, JSON yedeği indirme ve geri yükleme.
 - Excel uyumlu UTF-8, noktalı virgülle ayrılmış CSV grup ve fikstür çıktısı.

@@ -7,10 +7,10 @@
   <meta name="description" content="Erdemli Spor turnuvasının fiziksel kurası için canlı tören ve projeksiyon ekranı.">
   <title>Erdemli Spor · Kura Töreni</title>
   <link rel="icon" href="assets/erdemliler-logo.png" type="image/png">
-  <link rel="stylesheet" href="styles.css?v=2">
-  <script src="core.js" defer></script>
-  <script src="audio.js?v=2" defer></script>
-  <script src="app.js?v=2" defer></script>
+  <link rel="stylesheet" href="styles.css?v=3">
+  <script src="core.js?v=3" defer></script>
+  <script src="audio.js?v=3" defer></script>
+  <script src="app.js?v=3" defer></script>
 </head>
 <body>
   <main id="controller" hidden>
@@ -22,7 +22,7 @@
         <aside class="control-panel">
           <section class="panel draw-panel"><div class="panel-heading"><span class="step-number">01</span><h2>Çekilen isim</h2></div><p class="muted">Fiziksel kurada çıkan oyuncuyu girin.</p>
             <form id="reveal-form"><label for="player-name">Oyuncu adı</label><input id="player-name" list="remaining-names" placeholder="İsim seçin veya yazın" maxlength="60" autocomplete="off" required><datalist id="remaining-names"></datalist><button type="submit" class="button primary full" id="reveal-button">İsmi ekranda aç <span aria-hidden="true">↗</span></button></form>
-            <div class="pending-box" id="pending-box" hidden><span class="eyebrow">ŞU AN EKRANDA</span><strong id="pending-name"></strong><button class="text-button" id="cancel-reveal">İsmi iptal et</button></div>
+            <div class="pending-box" id="pending-box" hidden><span class="eyebrow">ŞU AN EKRANDA</span><strong id="pending-name"></strong><button class="text-button" id="edit-pending">İsmi düzelt</button><button class="text-button" id="cancel-reveal">İsmi iptal et</button></div>
             <div class="panel-heading second-step"><span class="step-number">02</span><h2>Gruba yerleştir</h2></div><p class="muted">Çekilen grubu seçin veya önceden duyurduğunuz sırayı izleyin.</p><div class="group-picker" id="group-picker"></div>
             <div id="feedback" class="feedback" role="status" aria-live="polite">İlk ismi açmaya hazırsınız.</div>
           </section>
@@ -34,6 +34,7 @@
       <footer class="controller-footer"><span>ERDEMLİ SPOR / KURA MASASI</span><span>Fiziksel çekiliş. Canlı sahne.</span></footer>
     </div>
   </main>
+  <dialog id="edit-player-dialog" class="reset-dialog name-edit-dialog" aria-labelledby="edit-player-title" aria-describedby="edit-player-context"><form id="edit-player-form"><span class="eyebrow">YAZIM DÜZELTME</span><h2 id="edit-player-title">Oyuncu adını düzelt</h2><p id="edit-player-context"></p><label for="edit-player-name">Doğru isim</label><input id="edit-player-name" maxlength="60" required autocomplete="off" autofocus><p id="edit-player-error" class="edit-error" role="alert" hidden></p><div class="reset-dialog-actions"><button class="button secondary" id="edit-player-cancel" type="button">Vazgeç</button><button class="button primary" type="submit">Değişikliği kaydet</button></div></form></dialog>
   <dialog id="reset-dialog" class="reset-dialog" aria-labelledby="reset-dialog-title" aria-describedby="reset-dialog-description"><span class="eyebrow">YENİ KURA</span><h2 id="reset-dialog-title">Kurayı sıfırlayalım mı?</h2><p id="reset-dialog-description">Yerleştirmeler ve ekrandaki isim temizlenecek. Katılımcı listeniz, turnuva adı ve ses tercihiniz korunacak.</p><p class="reset-backup-note">Mevcut kura önce yedek olarak indirilecek; seyirci ekranı açılışa dönecek.</p><div class="reset-dialog-actions"><button class="button secondary" id="reset-cancel" autofocus>Vazgeç</button><button class="button danger-outline" id="reset-confirm">Yedekle ve sıfırla</button></div></dialog>
   <main id="audience" hidden class="audience" aria-label="Kura töreni seyirci ekranı">
     <div class="stadium" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="beam beam-one"></div><div class="beam beam-two"></div><div class="pitch"></div></div>

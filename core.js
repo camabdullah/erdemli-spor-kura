@@ -83,6 +83,18 @@
     const copy = next(state); copy.placements.push({ name: copy.pending, group }); copy.pending = null; copy.screen = 'draw'; return copy;
   }
   function cancel(state) { const copy = next(state); copy.pending = null; copy.screen = 'groups'; return copy; }
+  function rename(state, originalName, value) {
+    const exists = typeof originalName === 'string' && (state.placements.some(p => p.name === originalName) || state.pending === originalName);
+    if (!exists) fail('Bu isim değişmiş veya kaldırılmış. Düzenleme penceresini yeniden açın.');
+    const name = cleanName(value), oldKey = normalize(originalName), newKey = normalize(name);
+    const others = [...state.participants, ...state.placements.map(p => p.name), ...(state.pending ? [state.pending] : [])].filter(n => normalize(n) !== oldKey);
+    if (others.some(n => normalize(n) === newKey)) fail('Bu isim başka bir oyuncuda var. Sınıf veya numara ekleyerek ayırt edin.');
+    const copy = next(state);
+    copy.placements = copy.placements.map(p => p.name === originalName ? { ...p, name } : p);
+    if (copy.pending === originalName) copy.pending = name;
+    copy.participants = copy.participants.map(n => normalize(n) === oldKey ? name : n);
+    return validate(copy);
+  }
   function undo(state) {
     if (state.pending) fail('Geri almadan önce ekrandaki ismi iptal edin.');
     if (!state.placements.length) fail('Geri alınacak yerleştirme yok.');
@@ -102,5 +114,5 @@
       return rounds.flatMap((pairs, round) => pairs.filter(([a, b]) => names[a] && names[b]).map(([a, b]) => ({ group: label(group), round: round + 1, home: names[a], away: names[b] })));
     });
   }
-  root.KuraCore = Object.freeze({ GROUP_COUNTS, normalize, label, parseParticipants, createState, validate, configure, reveal, place, cancel, undo, changeScreen, toggleSound, reset, groups, remaining, fixtures });
+  root.KuraCore = Object.freeze({ GROUP_COUNTS, normalize, label, parseParticipants, createState, validate, configure, reveal, place, cancel, rename, undo, changeScreen, toggleSound, reset, groups, remaining, fixtures });
 })(globalThis);
