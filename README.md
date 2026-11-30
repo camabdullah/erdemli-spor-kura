@@ -32,7 +32,9 @@ Kumanda ve seyirci penceresi **aynı bilgisayarda, aynı tarayıcı profilinde v
 - Son yerleştirmeyi geri alma; henüz yerleşmeyen ismi iptal etme.
 - Bu tarayıcıda otomatik kayıt, JSON yedeği indirme ve geri yükleme.
 - Excel uyumlu UTF-8, noktalı virgülle ayrılmış CSV grup ve fikstür çıktısı.
-- İsteğe bağlı, uygulamanın sentezlediği kısa ses efektleri. Seyirci ekranında bir kez **Sesi etkinleştir** düğmesine basılmalı. Hazır müzik veya resmî UEFA varlığı içermez.
+- PDF’den alınmış Erdemliler Topluluğu logosu; kumanda ve seyirci üst başlığında.
+- Ana kumandada **Kurayı sıfırla** düğmesi: onay ve yedeklemeden sonra yerleştirmeleri temizler, listeyi korur ve açılışa döner.
+- İsteğe bağlı, uygulamanın sentezlediği yükseliş, yerleşme ve final fanfarı sesleri. Seyirci ekranında bir kez **Sesi etkinleştir** düğmesine basılmalı. Kumandadaki **Seyirci ekranında sesi dene** düğmesiyle ses kontrolü yapılabilir. Hazır müzik veya resmî UEFA varlığı içermez.
 - Azaltılmış hareket tercihi, klavye odağı ve canlı durum bildirimleri.
 
 Katılımcı listesi boşsa isimler tek tek girilebilir. Liste eklenirse yalnızca listede bulunan oyuncular açılabilir. Liste grup kapasitesinden az olabilir; dört kişilik eksiksiz gruplar için kapasiteyi doldurun. Puan tablosu ve eleme maçlarının skor takibi bu sürümün kapsamına dahil değildir.

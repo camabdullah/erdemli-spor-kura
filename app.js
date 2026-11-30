@@ -6,7 +6,8 @@
   const $ = id => document.getElementById(id);
   const id = globalThis.crypto?.randomUUID?.() || String(Date.now()) + Math.random();
   let state = C.createState(), lastEnvelope = null, storageAvailable = true, channel = null;
-  let audio = null, audioReady = false, displayLastSeen = 0, animationKey = '', lastAudioKey = '';
+  const soundPlayer = globalThis.CeremonySound.createPlayer();
+  let displayLastSeen = 0, animationKey = '', audioSnapshot = null;
   const cleanEnvelope = data => {
     if (!data || data.app !== KEY || typeof data.at !== 'number' || !Number.isFinite(data.at)) throw new Error('Geçersiz kayıt.');
     return { app: KEY, id: String(data.id || ''), at: data.at, state: C.validate(data.state) };
@@ -105,18 +106,6 @@
   function animate(node, className) {
     node.classList.remove(className); void node.offsetWidth; node.classList.add(className);
   }
-  function playTone(kind) {
-    if (!state.sound || !audioReady || !audio) return;
-    if (audio.state === 'suspended') { audio.resume().catch(() => {}); return; }
-    const base = audio.currentTime;
-    const notes = kind === 'place' ? [523.25, 659.25, 783.99] : [392, 523.25];
-    notes.forEach((frequency, index) => {
-      const osc = audio.createOscillator(), gain = audio.createGain(), t = base + index * .095;
-      osc.type = 'sine'; osc.frequency.value = frequency;
-      gain.gain.setValueAtTime(0, t); gain.gain.linearRampToValueAtTime(.055, t + .025); gain.gain.exponentialRampToValueAtTime(.001, t + .38);
-      osc.connect(gain); gain.connect(audio.destination); osc.start(t); osc.stop(t + .4);
-    });
-  }
   function renderAudience() {
     const audience = $('audience');
     audience.classList.toggle('eight-groups', state.groupCount === 8); audience.classList.toggle('two-groups', state.groupCount === 2);
@@ -134,10 +123,16 @@
     if (animationKey && key !== animationKey && state.screen === 'draw') {
       if (state.pending) animate($('reveal-name'), 'name-enter');
       else $('draw-groups').querySelectorAll('.latest').forEach(node => animate(node, 'row-enter'));
-      if (key !== lastAudioKey) playTone(state.pending ? 'reveal' : 'place');
+
     }
-    animationKey = key; lastAudioKey = key;
-    $('enable-audio').hidden = !state.sound || audioReady;
+    if (state.sound && state.screen === 'draw' && audioSnapshot) {
+      if (state.pending && state.pending !== audioSnapshot.pending) soundPlayer.play('reveal');
+      else if (!state.pending && state.placements.length > audioSnapshot.count) soundPlayer.play(complete ? 'finale' : 'place');
+    }
+    if (!state.sound || state.screen === 'welcome') soundPlayer.stop();
+    audioSnapshot = { pending: state.pending, count: state.placements.length };
+    animationKey = key;
+    $('enable-audio').hidden = !state.sound || soundPlayer.enabled;
     document.title = state.title + ' · Seyirci Ekranı';
   }
   function render() { isDisplay ? renderAudience() : renderController(); }
@@ -160,6 +155,7 @@
   if (channel) channel.onmessage = ({ data }) => {
     if (!data || data.source === id) return;
     if (data.type === 'state') accept(data.envelope);
+    if (data.type === 'preview-sound' && isDisplay && state.sound) soundPlayer.play('reveal');
     if (data.type === 'display-ready' && !isDisplay) { displayLastSeen = Date.now(); send({ type: 'state', envelope: lastEnvelope || { app: KEY, id, at: Date.now(), state } }); }
   };
   window.addEventListener('storage', event => { if (event.key === KEY && event.newValue) { try { accept(JSON.parse(event.newValue)); } catch { /* invalid data */ } } });
@@ -168,7 +164,7 @@
   if (isDisplay) {
     $('fullscreen').addEventListener('click', async () => { try { if (!document.fullscreenElement) await $('audience').requestFullscreen(); else await document.exitFullscreen(); } catch { $('fullscreen').textContent = 'Tam ekran için F11'; } });
     $('enable-audio').addEventListener('click', async () => {
-      try { const Audio = window.AudioContext || window.webkitAudioContext; audio = audio || new Audio(); await audio.resume(); audioReady = true; renderAudience(); }
+      try { await soundPlayer.enable(); soundPlayer.play('place'); renderAudience(); }
       catch { $('enable-audio').textContent = 'Ses açılamadı · tekrar dene'; }
     });
     document.addEventListener('keydown', event => { if (event.key.toLowerCase() === 'f' && !event.ctrlKey && !event.altKey && !event.metaKey) $('fullscreen').click(); });
@@ -193,6 +189,7 @@
     event.preventDefault(); const options = { title: $('event-title').value, groupCount: Number($('group-count').value), participants: $('participants').value };
     commit(s => C.configure(s, options), s => { const count = s.participants.length; return count ? `${count} katılımcı kaydedildi.${count < s.groupCount * 4 ? ' Liste grup kapasitesinden az; eksik gruplar oluşabilir.' : ''}` : 'Ayarlar kaydedildi. İsimleri tek tek girerek ilerleyebilirsiniz.'; });
   });
+  $('test-sound').addEventListener('click', () => { send({ type: 'preview-sound' }); feedback(state.sound ? 'Deneme sesi gönderildi. Ses gelmezse seyirci ekranında Sesi etkinleştir düğmesine basın.' : 'Önce Tören sesleri seçeneğini açın.'); });
   $('export-backup').addEventListener('click', exportBackup); $('export-csv').addEventListener('click', exportCsv);
   $('import-backup').addEventListener('change', async event => {
     const file = event.target.files[0]; if (!file) return;
@@ -206,8 +203,12 @@
     finally { event.target.value = ''; }
   });
   $('reset').addEventListener('click', () => {
-    if (!confirm('Yerleştirmeler temizlenecek. Turnuva adı ve katılımcı listesi korunur. Mevcut kura önce yedek olarak indirilecek. Devam edilsin mi?')) return;
-    exportBackup(); commit(C.reset, 'Yeni kura hazır. Katılımcı listeniz korundu.');
+    $('reset-dialog').showModal();
+  });
+  $('reset-cancel').addEventListener('click', () => $('reset-dialog').close());
+  $('reset-confirm').addEventListener('click', () => {
+    $('reset-dialog').close();
+    commit(current => { state = current; exportBackup(); return C.reset(current); }, 'Kura sıfırlandı. Katılımcı listeniz korundu; seyirci ekranı açılışa döndü.');
   });
   setInterval(() => { const connected = Date.now() - displayLastSeen < 6500; $('display-status').classList.toggle('connected', connected); $('display-status').textContent = connected ? '● Seyirci ekranı bağlı' : 'Seyirci ekranı bekleniyor'; }, 1500);
 })();
